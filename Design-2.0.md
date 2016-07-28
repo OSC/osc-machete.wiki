@@ -1,8 +1,16 @@
-Requirements and goals for redesign:
+Two options:
 
-- no PBS directives in files
-- developer would parameterize script and pull out PBS directives out of file and put it into the model which submits it
-- generic machete job object not have submission arguments stored with it
+1. update osc-machete 
+2. 
+
+### Immediate requirements for osc-vnc & vncsim:
+
+- osc-vnc uses batch-connect that creates a script to submit to cluster, but it doesn't have submission arguments so osc-vnc needs to pass torque options (arguments) to the call to submit
+- ood_cluster cluster object and batch script - give it to machete and have it sort it out (whether its machete rails or the machete job object)
+- there is a **new pbs** - machete needs to be updated to use new pbs - needs a host and an installation path to torque; the osc_cluster cluster object can provide these - vncsim needs to use latest pbs!
+- default host in machete?
+
+Immediate solution:
 
 https://github.com/OSC/osc-machete/issues/109 Allow passing adapter specific arguments in when submitting job 
 
@@ -20,6 +28,24 @@ class OSC::Machete::Job
     }) 
   end
 ```
+
++
+
+Update `TorqueHelper` class to use the latest version of the pbs gem.
+
+
+***
+
+### Long term requirements and goals for redesign:
+
+- handle File as a valid submission
+- require host as argument?
+- osc specifics removed?
+- no PBS directives in files
+- developer would parameterize script and pull out PBS directives out of file and put it into the model which submits it
+- generic machete job object not have submission arguments stored with it
+
+- **use case: get a list of all job objects, with torque specific attrs like jobName so that you can filter the list of jobs based on jobName**
 
 We have ood_cluster & ood_support, which osc-machete can now use.
 
