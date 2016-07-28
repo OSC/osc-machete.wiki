@@ -1,3 +1,9 @@
+Requirements and goals for redesign:
+
+- no PBS directives in files
+- developer would parameterize script and pull out PBS directives out of file and put it into the model which submits it
+- generic machete job object not have submission arguments stored with it
+
 https://github.com/OSC/osc-machete/issues/109 Allow passing adapter specific arguments in when submitting job 
 
 ```ruby
@@ -32,7 +38,10 @@ class Job
   attr_reader :id, :cluster
 
   # return Job.new()
-  def self.submit
+  def self.submit(script, cluster, options)
+  end
+
+  def initalize(cluster, id)
   end
 end
 ```
