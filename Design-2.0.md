@@ -73,3 +73,9 @@ Job.all(cluster, ids: ['12','34','55'])
 Job.all(cluster).select {}
 ['12','34','55'].map { Job.new(cluster, id) }
 ```
+
+Should the Job object be immutable?
+
+* would simplify job object
+* would require moving everything dealing with submission out of Job object to a Script object and maybe a Submitter object to handle dependencies and properties of the job
+
