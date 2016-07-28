@@ -41,7 +41,35 @@ class Job
   def self.submit(script, cluster, options)
   end
 
+  # array of Job objects - if array of ids is provided, return one Job instance for each
+  # the adapter can decide whether to qstat all jobs and filter, or qstat multiple times
+  def self.all(cluster, ids: [])
+  end
+
   def initalize(cluster, id)
   end
+
+  def status
+  end
+  def delete
+  end
+  def hold
+  end
+  def release
+  end
 end
+```
+
+Debate on optional `ids` argument to `Job.all`:
+
+```ruby
+Job.new(cluster, id)
+Job.all(cluster)
+
+# maybe
+Job.all(cluster, ids: ['12','34','55'])
+
+# or filter yourself
+Job.all(cluster).select {}
+['12','34','55'].map { Job.new(cluster, id) }
 ```
