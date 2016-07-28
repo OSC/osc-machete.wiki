@@ -1,7 +1,7 @@
 Two options:
 
-1. update osc-machete 
-2. 
+1. update osc-machete with new features
+2. create new ood_batch gem with new features
 
 ### Immediate requirements for osc-vnc & vncsim:
 
