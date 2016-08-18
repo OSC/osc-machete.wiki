@@ -7,7 +7,7 @@ Two options:
 
 - osc-vnc uses batch-connect that creates a script to submit to cluster, but it doesn't have submission arguments so osc-vnc needs to pass torque options (arguments) to the call to submit
 - ood_cluster cluster object and batch script - give it to machete and have it sort it out (whether its machete rails or the machete job object)
-- there is a **new pbs** - machete needs to be updated to use new pbs - needs a host and an installation path to torque; the osc_cluster cluster object can provide these - vncsim needs to use latest pbs!
+- ~~there is a **new pbs** - machete needs to be updated to use new pbs - needs a host and an installation path to torque; the osc_cluster cluster object can provide these - vncsim needs to use latest pbs!~~
 - default host in machete?
 
 Immediate solution:
