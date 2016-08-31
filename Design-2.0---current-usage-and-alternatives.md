@@ -119,59 +119,18 @@ end
 
 #### Validating Results
 
-```ruby
-# Build the results validation method name from script_name attr
-# using ActiveSupport methods
-#
-# Call this using the Rails console to see what method you should implement
-# to support results validation for that job.
-#
-# @return [String] A string representing a validation method name from script_name attr
-# using ActiveSupport methods
-def results_validation_method_name
-  File.basename(script_name, ".*").underscore.parameterize('_') + "_results_valid?"
-end
+* problem: the validation method is on the job; but we want the validation method on the workflow now, as all the job knowledge has moved to the workflow
+  * well this is actually debatable; ideally each job has its own validation in a workflow, and then when all the jobs complete if some jobs failed and others succeeded you can show this to the user (solving succeeded, but post failed) - this is the case with Container Fill Sim and Structural Optimizer - but not with FanSim, which had a set of validations for each part of the solving and one for the post; regardless, all of the validations were run AFTER the simulation completed
+  * also, in reality, jobs are just completed; they may have an exit status of something other than 0, but we don't know that unless we check pbsacct
 
-# A hook that can be overidden with custom code
-# also looks for default validation methods for existing
-# WARNING: THIS USES ActiveSupport::Inflector methods underscore and parameterize
-#
-# @return [Boolean] true if the results script is present
-def results_valid?
-  valid = true
+We had two states:
 
-  if self.respond_to?(:script_name) && !script_name.nil?
-    if self.respond_to?(results_validation_method_name)
-      valid = self.send(results_validation_method_name)
-    end
-  end
+* active states => queued, running, etc.
+* completed states => passed, failed
+  * passed means completed and validation succeeded
+  * failed means completed and validation failed
 
-  valid
-end
+Notice there is no state for **completed but not yet validated**.
 
-def update_status!(force: false)
-  # this will make it easier to differentiate from current_status
-  cached_status = status
+See code: https://github.com/OSC/osc_machete_rails/blob/9a1204aab82af4dd816bbbf675d17341e7299c15/lib/osc_machete_rails/statusable.rb#L127-L197
 
-  # by default only update if its an active job
-  if  (cached_status.not_submitted? && pbsid) || cached_status.active? || force
-    # get the current status from the system
-    current_status = job.status
-
-    # if job is done, lets re-validate
-    if current_status.completed?
-      current_status = results_valid? ? OSC::Machete::Status.passed : OSC::Machete::Status.failed
-    end
-
-    if (current_status != cached_status) || force
-      self.status = current_status
-      self.save
-    end
-  end
-
-rescue PBS::Error => e
-  # we log the error but we just don't update the status
-  Rails.logger.error("During update_status! call on job with pbsid #{pbsid} and id #{id}" \
-                      " a PBS::Error was thrown: #{e.message}")
-end
-```
