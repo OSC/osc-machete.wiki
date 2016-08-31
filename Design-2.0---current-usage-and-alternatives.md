@@ -47,9 +47,45 @@ Therefore, the "state" of being "not submitted" for OSC::Machete::Job is not use
 
 #### Persisting the job attributes to the database for future interactions with that job
 
+https://github.com/OSC/osc_machete_rails/blob/9a1204aab82af4dd816bbbf675d17341e7299c15/lib/osc_machete_rails/statusable.rb#L99-L125
+
+
+```ruby
+# Setter that accepts an OSC::Machete::Job instance
+#
+# @param [Job] new_job The Job object to be assigned to the Statusable instance.
+def job=(new_job)
+  if self.has_attribute?(:job_cache)
+    self.script = new_job.script_path.to_s
+    self.pbsid = new_job.pbsid
+    self.host = new_job.host if new_job.respond_to?(:host)
+  else
+    self.script_name = new_job.script_name
+    self.job_path = new_job.path.to_s
+    self.pbsid = new_job.pbsid
+  end
+
+  begin
+    self.status = new_job.status
+  rescue PBS::Error => e
+    # a safe default
+    self.status = OSC::Machete::Status.queued
+
+    # log the error
+    Rails.logger.error("After submitting the job with pbsid: #{pbsid}," \
+                       " checking the status raised a PBS::Error: #{e.message}")
+  end
+end
+
+# Returns associated OSC::Machete::Job instance
+def job
+  OSC::Machete::Job.new(job_cache.symbolize_keys)
+end
+```
 
 
 #### Updating the status of a job
+
 
 ```ruby
 # Statusable.update_Status_of_all_Active_jobs
