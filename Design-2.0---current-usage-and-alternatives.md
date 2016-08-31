@@ -112,6 +112,67 @@ end
 
 
 
+
+
 ### Other osc_machete_rails difficulties
 
 * TODO
+
+#### Validating Results
+
+```ruby
+# Build the results validation method name from script_name attr
+# using ActiveSupport methods
+#
+# Call this using the Rails console to see what method you should implement
+# to support results validation for that job.
+#
+# @return [String] A string representing a validation method name from script_name attr
+# using ActiveSupport methods
+def results_validation_method_name
+  File.basename(script_name, ".*").underscore.parameterize('_') + "_results_valid?"
+end
+
+# A hook that can be overidden with custom code
+# also looks for default validation methods for existing
+# WARNING: THIS USES ActiveSupport::Inflector methods underscore and parameterize
+#
+# @return [Boolean] true if the results script is present
+def results_valid?
+  valid = true
+
+  if self.respond_to?(:script_name) && !script_name.nil?
+    if self.respond_to?(results_validation_method_name)
+      valid = self.send(results_validation_method_name)
+    end
+  end
+
+  valid
+end
+
+def update_status!(force: false)
+  # this will make it easier to differentiate from current_status
+  cached_status = status
+
+  # by default only update if its an active job
+  if  (cached_status.not_submitted? && pbsid) || cached_status.active? || force
+    # get the current status from the system
+    current_status = job.status
+
+    # if job is done, lets re-validate
+    if current_status.completed?
+      current_status = results_valid? ? OSC::Machete::Status.passed : OSC::Machete::Status.failed
+    end
+
+    if (current_status != cached_status) || force
+      self.status = current_status
+      self.save
+    end
+  end
+
+rescue PBS::Error => e
+  # we log the error but we just don't update the status
+  Rails.logger.error("During update_status! call on job with pbsid #{pbsid} and id #{id}" \
+                      " a PBS::Error was thrown: #{e.message}")
+end
+```
