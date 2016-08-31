@@ -100,10 +100,13 @@ end
 * problems
   * when not eager loading classes, `Statusable.classes` is empty
   * osc_machete_rails called this in a before_action on the ApplicationController, injecting it via a Rails Engine - in certain cases the result is this method does not get called
-* solution (**osc_machete_rails 2.0.0**)
+  * the status updating doesn't actually belong here - it makes a big assumption the only time that you are calling `job=` is when you are creating a new job - this was added because we wanted a helpful getter/setter
+* solution
   * add class method to update the status of all active jobs for that job type
   * have the developer call this method directly in the controller
   * update generator to add an explicit before_action call to update the status of these jobs on the controller
+  * the `job=` setter can be simplified, and we can move that logic where it makes more sense, if submitting a job returns a "Job" instance that only has information about it
+  * add a status thats is submitted (but not queued or held) to the OSC::Machete::Status
 
 
 ### Other osc_machete_rails difficulties
