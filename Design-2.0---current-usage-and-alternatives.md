@@ -83,6 +83,11 @@ def job
 end
 ```
 
+* problems
+  * script in the job was previously used to determine the job directory; currently, this is not used, because staged_dir is now stored on the Workflow object
+  * `pbsid`, `host`, and `status` were minimally required for submitting and updating the status of a job; now we want `clusterid` and `jobid` alongside `status`; we might want other attrs too
+* solution
+  * ?
 
 #### Updating the status of a job
 
