@@ -94,7 +94,7 @@ end
 
 ```ruby
 # Statusable.update_Status_of_all_Active_jobs
-
+# iterates through each Statusable klass and calls klass.active.each(&:update_status!)
 ```
 
 * problems
@@ -107,6 +107,9 @@ end
   * update generator to add an explicit before_action call to update the status of these jobs on the controller
   * the `job=` setter can be simplified, and we can move that logic where it makes more sense, if submitting a job returns a "Job" instance that only has information about it
   * add a status thats is submitted (but not queued or held) to the OSC::Machete::Status
+
+#### Deleting a job
+
 
 
 ### Other osc_machete_rails difficulties
