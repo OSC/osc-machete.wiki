@@ -91,7 +91,6 @@ end
 
 #### Updating the status of a job
 
-
 ```ruby
 # Statusable.update_Status_of_all_Active_jobs
 # iterates through each Statusable klass and calls klass.active.each(&:update_status!)
