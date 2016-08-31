@@ -104,3 +104,7 @@ end
   * add class method to update the status of all active jobs for that job type
   * have the developer call this method directly in the controller
   * update generator to add an explicit before_action call to update the status of these jobs on the controller
+
+#### Other osc_machete_rails difficulties
+
+* TODO
